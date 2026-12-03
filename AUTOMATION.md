@@ -16,8 +16,8 @@ From the repository root:
    first), fills each one, submits only what the engine's gate passes, and writes the
    digest. Parse the final `DAILY_RUN_RESULT: {json}` line.
 4. Save state so tomorrow does not repeat today:
-   `git add internship-apps && git commit -m "Daily apply run <YYYY-MM-DD>"` and push to `main`.
-   If pushing to `main` is rejected, push the branch you are on and say so in the report.
+   `git add internship-apps && git commit -m "Daily apply run <YYYY-MM-DD>"` and push to `master`.
+   If pushing to `master` is rejected, push the branch you are on and say so in the report.
 5. Report: number tried, the companies and titles submitted, and every held item with
    its reason (from the digest file under `internship-apps/digests/`).
 
