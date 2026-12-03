@@ -6,6 +6,11 @@ from pathlib import Path
 from apply_engine.models import Profile
 from apply_engine.util import normalize_label
 
+_DECLINE_OPTION_RE = re.compile(
+    r"decline|prefer not|(don't|do not) wish|choose not|rather not|not to (say|disclose|answer)|"
+    r"(don't|do not) want to (answer|say|disclose|self[- ]identify)"
+)
+
 # Specific keys first so "name" does not steal "first name".
 FIELD_ALIASES: list[tuple[str, tuple[str, ...]]] = [
     ("first_name", ("first name", "given name", "first_name", "fname", "preferred first name")),
@@ -705,12 +710,14 @@ def pick_select_option(options: list[str], desired: str) -> str | None:
                     return opt
     except Exception:
         pass
+    decline = [o for o in cleaned if _DECLINE_OPTION_RE.search(o.lower())]
+    if _DECLINE_OPTION_RE.search(want):
+        return decline[0] if decline else None
     for opt in cleaned:
         ol = opt.lower()
         if want in ol or ol in want:
             return opt
-    decline = [o for o in cleaned if "decline" in o.lower() or "don't wish" in o.lower() or "do not wish" in o.lower()]
-    if decline and want in {"", "decline"}:
+    if decline and want == "":
         return decline[0]
     return None
 

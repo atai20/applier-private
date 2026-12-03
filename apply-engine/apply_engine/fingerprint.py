@@ -25,8 +25,11 @@ REPO_ROOT = PACKAGE_ROOT.parent
 _SKIP_DIRS = {
     "__pycache__", ".git", ".venv", ".pytest_cache", ".mypy_cache",
     ".ruff_cache", "dist", "build", "queue", "resumes", "artifacts",
-    "playwright-report", "test-results", "agent-tools",
+    "playwright-report", "test-results", "agent-tools", "apply_engine.egg-info",
 }
+
+# Run artifacts the engine writes at the package root (gitignored).
+_SKIP_ROOT_FILES = {"apply-queue.json", "APPLY_LOG.md", "workday-accounts.json"}
 
 # What the fingerprint covers: code and the fixtures/tests that pin it.
 _INCLUDE_SUFFIXES = {".py", ".html", ".toml", ".txt", ".md", ".json"}
@@ -37,7 +40,10 @@ def _iter_source_files(root: Path) -> list[Path]:
     for path in root.rglob("*"):
         if not path.is_file():
             continue
-        if any(part in _SKIP_DIRS for part in path.relative_to(root).parts):
+        parts = path.relative_to(root).parts
+        if any(part in _SKIP_DIRS for part in parts):
+            continue
+        if len(parts) == 1 and parts[0] in _SKIP_ROOT_FILES:
             continue
         if path.suffix.lower() not in _INCLUDE_SUFFIXES:
             continue

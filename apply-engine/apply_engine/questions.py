@@ -328,7 +328,8 @@ _YES_RE = re.compile(
     r"^(yes\b|y\b|true\b|i (am|do|have|will|would|can|agree|acknowledge|consent|certify|understand|confirm)\b|i'm\b|"
     r"confirm(ed)?\b|agreed?\b|acknowledged?\b|accept(ed)?\b)"
 )
-_DECLINE_RE = re.compile(r"decline|prefer not|don't wish|do not wish|choose not|not to (say|disclose|answer)|rather not")
+_DECLINE_RE = re.compile(r"decline|prefer not|don't wish|do not wish|choose not|not to (say|disclose|answer)|rather not|"
+                         r"(do not|don't) want to (answer|say|disclose|self[- ]identify)")
 
 
 def option_polarity(option: str) -> bool | None:
@@ -460,7 +461,8 @@ def _rules() -> list[tuple[re.Pattern, Rule]]:
     add(r"^(street )?address( line 1)?$|street address|mailing address|home address",
         lambda q, p, c: Want(key="address_line1", text=p.address_line1))
     add(r"zip|postal", lambda q, p, c: Want(key="postal_code", text=p.postal_code))
-    add(r"^state( / province| or province|/province)?$|^province|state of residence|which state",
+    add(r"^state( / province| or province|/province)?$|^province|state of (permanent )?residence|which state|"
+        r"state (that |where |in which )?you (currently |permanently )?(reside|live)|(permanent|home) state",
         lambda q, p, c: Want(key="state", text=state_name(p), terms=[state_name(p), p.state], search=state_name(p)))
     add(r"^city$|^city / town|which city",
         lambda q, p, c: Want(key="city", text=p.city, terms=[p.city], search=p.city))
@@ -560,7 +562,8 @@ def _rules() -> list[tuple[re.Pattern, Rule]]:
         else _yn("willing_to_relocate", _bool(p, "willing_to_relocate")))
     add(r"(able|willing|available) to work (from|at|in|out of) .{0,40}\b(hub|office|campus)\b",
         lambda q, p, c: _yn("willing_onsite", bool(_bool(p, "willing_onsite")) and bool(_bool(p, "willing_to_relocate"))))
-    add(r"on-?site|in[- ]office|in[- ]person|hybrid|commute|anchor days|days (a|per) week|return to office|work from (the|our) office",
+    add(r"on-?site|in[- ]office|in[- ]person|hybrid|commute|anchor days|days (a|per) week|return to office|work from (the|our) office|"
+        r"reliable transportation",
         lambda q, p, c: _yn("willing_onsite", _bool(p, "willing_onsite")))
     add(r"willing to travel|travel (requirement|up to)", lambda q, p, c: _yn("willing_to_travel", _bool(p, "willing_to_travel")))
     add(r"(salary|compensation|pay|hourly rate|wage|hourly).{0,40}(expect|requirement|desired|range)|"
@@ -574,6 +577,9 @@ def _rules() -> list[tuple[re.Pattern, Rule]]:
         lambda q, p, c: _fulltime_start_want(p, q))
     add(r"available for (a|an) (\d+|six|three|four|five|twelve)[- ]month|(\d+|six|twelve)[- ]month (internship|co-?op|placement)",
         lambda q, p, c: _yn("long_internship", _bool(p, "available_six_month_internship")))
+    add(r"^(are|will) you (be )?(available|able) to work (up to|\d+|full[- ]time|part[- ]time|during|from|between|for the|the (entire|full))|"
+        r"available to work (up to|\d+ hours|full[- ]time|part[- ]time|during the|from .{0,30} (to|through|until))",
+        lambda q, p, c: _yn("available_for_schedule", _bool(p, "available_for_posted_schedule")))
     add(r"in (the )?process with other (companies|employers)|other (offers|interviews|processes)|time[- ]sensitive|competing offers?|offer deadline",
         lambda q, p, c: _yn("time_sensitive", _bool(p, "time_sensitive_offers")))
     add(r"academic requirements",
@@ -688,7 +694,7 @@ def _rules() -> list[tuple[re.Pattern, Rule]]:
     add(r"hispanic|latin[oax]",
         lambda q, p, c: _hispanic_or_race_want(q, p))
     add(r"\brace\b|ethnicity|ethnic (group|background)", lambda q, p, c: _race_want(p))
-    add(r"\bgender\b|\bsex\b", lambda q, p, c: Want(key="gender", text=p.eeo.gender, terms=_gender_terms(p.eeo.gender)) if p.eeo.gender else None)
+    add(r"\bgender\b|\bsex\b", lambda q, p, c: _gender_want(p))
     add(r"veteran|military service|armed forces", lambda q, p, c: _veteran_want(p))
     add(r"disabilit", lambda q, p, c: _disability_want(p))
 
@@ -769,6 +775,28 @@ def _head(q: str) -> str:
 # --- rule helpers ----------------------------------------------------------
 
 
+def _is_decline(value: str) -> bool:
+    return bool(value) and bool(_DECLINE_RE.search(norm(value)))
+
+
+def _pick_decline(options: list[str]) -> list[str]:
+    hits = [o for o in options if _DECLINE_RE.search(norm(o))]
+    return [min(hits, key=len)] if hits else []
+
+
+def _decline_want(key: str, value: str) -> Want:
+    """A declined EEO answer may only land on a decline option, never on Yes/No."""
+    return Want(key=key, text=value, terms=[value], pick=_pick_decline)
+
+
+def _gender_want(p: Profile) -> Want | None:
+    if not p.eeo.gender:
+        return None
+    if _is_decline(p.eeo.gender):
+        return _decline_want("gender", p.eeo.gender)
+    return Want(key="gender", text=p.eeo.gender, terms=_gender_terms(p.eeo.gender))
+
+
 def _gender_terms(gender: str) -> list[str]:
     low = norm(gender)
     if low in {"male", "man"}:
@@ -817,6 +845,8 @@ def _hispanic_or_race_want(q: str, p: Profile) -> Want | None:
         return _race_want(p)
     if re.search(r"\b(white|asian|african american|american indian|two or more races)\b", q):
         return _race_want(p)
+    if _bool(p, "hispanic_latino") is None and _is_decline(p.eeo.race_ethnicity):
+        return _decline_want("hispanic_latino", p.eeo.race_ethnicity)
     return _yn("hispanic_latino", _bool(p, "hispanic_latino"), "Not Hispanic or Latino", "No, not Hispanic or Latino")
 
 
@@ -857,6 +887,8 @@ def _race_want(p: Profile) -> Want | None:
     race = p.eeo.race_ethnicity
     if not race:
         return None
+    if _is_decline(race):
+        return _decline_want("race_ethnicity", race)
     terms = _race_terms_list(race)
     if norm(race) == "white" and _bool(p, "hispanic_latino") is False:
         terms.insert(0, "White (Not Hispanic or Latino)")
@@ -920,6 +952,8 @@ def _disability_want(p: Profile) -> Want | None:
     dis = p.eeo.disability
     if not dis:
         return None
+    if _is_decline(dis):
+        return _decline_want("disability", dis)
     if re.search(r"\b(do not|don't|no)\b", norm(dis)):
         return Want(key="disability", text="No",
                     terms=[dis, "No, I do not have a disability and have not had one in the past", "No, I don't have a disability",
@@ -1248,7 +1282,19 @@ def _ranked_pref_want(p: Profile, q: str, key: str, *, multi: bool = False) -> W
                 searches=prefs if multi else prefs[rank - 1:rank])
 
 
+def available_immediately(p: Profile) -> bool:
+    return bool(re.fullmatch(r"\s*(immediately|asap|as soon as possible|now|today)\s*", p.available_from or "", re.I))
+
+
 def _start_want(p: Profile, c: Context) -> Want | None:
+    if available_immediately(p):
+        name = MONTHS[c.today.month - 1].capitalize()
+        return Want(
+            key="start_date",
+            text="Immediately",
+            terms=["Immediately", "ASAP", "As soon as possible", "Now", c.today.strftime("%m/%d/%Y"),
+                   f"{name} {c.today.year}", f"{name[:3]} {c.today.year}"],
+        )
     if p.available_from:
         return Want(
             key="start_date",

@@ -1,0 +1,42 @@
+{
+  "id": "greenhouse-linkedin-5079761-b30c2c",
+  "status": "needs_user",
+  "url": "https://job-boards.greenhouse.io/linkedin/jobs/5079761",
+  "ats": "greenhouse",
+  "resume_path": "C:\\Users\\kydsh\\Downloads\\Sam's_agentic_applier\\apply-engine\\internship-apps\\autofill\\Atai_Kydyrov_Resume__.pdf",
+  "profile_path": "C:\\Users\\kydsh\\Downloads\\Sam's_agentic_applier\\apply-engine\\internship-apps\\autofill\\profile.json",
+  "pool_path": "C:\\Users\\kydsh\\Downloads\\Sam's_agentic_applier\\apply-engine\\internship-apps\\PROJECT_POOL.md",
+  "filled": [],
+  "skipped": [],
+  "screenshot": "C:\\Users\\kydsh\\Downloads\\Sam's_agentic_applier\\apply-engine\\internship-apps\\apply-engine-queue\\greenhouse-linkedin-5079761-b30c2c\\screenshot.png",
+  "submit_clicked": false,
+  "notes": [
+    "needs_user: greenhouse application form not found on https://job-boards.greenhouse.io/linkedin?error=true",
+    "hard-stop: submit not clicked",
+    "readback: filled log disagrees with rendered form on *"
+  ],
+  "extra": {
+    "finished_at": "2026-12-03T04:39:39+00:00",
+    "dom_snapshot": [],
+    "step_screenshots": [],
+    "step_snapshots": [],
+    "readback_problems": [
+      {
+        "mapped_to": "*",
+        "reason": "no dom snapshot captured",
+        "logged": "",
+        "shown": ""
+      }
+    ]
+  },
+  "job_title": "",
+  "company": "linkedin",
+  "pdf": "C:\\Users\\kydsh\\Downloads\\Sam's_agentic_applier\\apply-engine\\internship-apps\\autofill\\Atai_Kydyrov_Resume__.pdf",
+  "fingerprint": {
+    "fill": "8717df6154f2",
+    "tree": "e47c33c0cad4",
+    "files": "95"
+  },
+  "profile_sha": "769d81ed73ac",
+  "updated_at": "2026-12-03T04:39:39+00:00"
+}

@@ -7,9 +7,12 @@ __pycache__/
 .pytest_cache/
 *.egg-info/
 
-# The owner's private data (profile, resume, ledger, accounts) and run output.
-# Install it with apply-engine/scripts/install-private.py; it never goes in git.
-internship-apps/
+# This is the owner's PRIVATE copy: private/ and internship-apps/ (profile, resume,
+# ledger, queue) are committed so the scheduled cloud run keeps its state.
+# Never push this repository to a public remote.
+internship-apps/resumes/
+internship-apps/*.old-mixed.json
+.*.lock
 apply-engine-private/
 apply-engine/artifacts/
 apply-engine/resumes/

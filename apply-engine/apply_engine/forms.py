@@ -15,7 +15,9 @@ from typing import Any
 from apply_engine import llm
 from apply_engine.fields import is_honeypot
 from apply_engine.models import JobPosting, PoolEntry, Profile
-from apply_engine.questions import MONTHS, Context, Want, choose, graduation, norm, resolve, season_start_date
+from apply_engine.questions import (
+    MONTHS, Context, Want, available_immediately, choose, graduation, norm, resolve, season_start_date,
+)
 
 EXTRACT_JS = r"""
 () => {
@@ -567,6 +569,8 @@ class FormFiller:
         if key == "graduation":
             grad = graduation(self.profile)
             return date(grad[1], grad[0], 15) if grad else None
+        if available_immediately(self.profile):
+            return self.ctx.today
         return season_start_date(self.ctx)
 
     def _country_code_sibling(self, g: dict) -> bool:

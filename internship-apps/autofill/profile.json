@@ -1,0 +1,84 @@
+{
+  "full_name": "Atai Kydyrov",
+  "first_name": "Atai",
+  "last_name": "Kydyrov",
+  "email": "ataikyd@gmail.com",
+  "phone": "+1-929-643-6820",
+  "linkedin": "https://www.linkedin.com/in/atai-kydyrov",
+  "github": "https://github.com/atai20",
+  "website": "",
+  "location": "New York, NY",
+  "city": "New York",
+  "state": "NY",
+  "country": "United States",
+  "postal_code": "11204",
+  "school": "CUNY City College of New York",
+  "school_searches": [
+    "CUNY - City College",
+    "City College"
+  ],
+  "school_aliases": [
+    "The City College of New York",
+    "CUNY - City College",
+    "City College of New York",
+    "CUNY City College",
+    "CCNY"
+  ],
+  "degree": "B.S. Computer Science, Mathematics",
+  "field_of_study": "Computer Science",
+  "gpa": "3.5",
+  "graduation": "May 2028",
+  "education_start": "August 2024",
+  "work_authorized_us": true,
+  "need_sponsorship": false,
+  "eeo": {
+    "gender": "Decline to self-identify",
+    "race_ethnicity": "Decline to self-identify",
+    "veteran": "I am not a protected veteran",
+    "disability": "I do not want to answer"
+  },
+  "resume_path": "C:\\Users\\kydsh\\Downloads\\Sam's_agentic_applier\\apply-engine\\internship-apps\\autofill\\Atai_Kydyrov_Resume__.pdf",
+  "preferred_locations": [
+    "New York, NY",
+    "Remote"
+  ],
+  "skills": [
+    "Python",
+    "C++",
+    "Java",
+    "JavaScript",
+    "HTML",
+    "PHP",
+    "MySQL",
+    "Git",
+    "Jupyter",
+    "Excel",
+    "Next.js",
+    "React",
+    "Firebase",
+    "Django",
+    "Flask",
+    "Machine Learning"
+  ],
+  "languages": [
+    {
+      "language": "English",
+      "proficiency": "Fluent"
+    },
+    {
+      "language": "Russian",
+      "proficiency": "Native"
+    },
+    {
+      "language": "Kyrgyz",
+      "proficiency": "Native"
+    }
+  ],
+  "available_from": "Immediately",
+  "available_for_posted_schedule": true,
+  "willing_to_relocate": true,
+  "willing_onsite": true,
+  "willing_to_travel": true,
+  "requires_housing": false,
+  "previous_employee": false
+}

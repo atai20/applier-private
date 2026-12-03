@@ -1369,7 +1369,7 @@ def fill_workday_sticky_fields(
     )
     _fill_question_radios(page, profile, filled, skipped)
     _fill_disability_self_id_block(page, profile, filled, skipped)
-    _fill_proposed_start_date(page, job_title, job_text, filled, skipped)
+    _fill_proposed_start_date(page, job_title, job_text, filled, skipped, profile=profile)
     _fill_college_end_date(page, profile, filled, skipped)
     _fill_no_relatives(page, profile, filled, skipped)
     _clear_ungrounded_essays(page)
@@ -3063,6 +3063,34 @@ def _veteran_terms(value: str | None) -> list[str] | None:
     return terms
 
 
+_EEO_DECLINE_TERMS = (
+    "I do not want to answer",
+    "I don't wish to answer",
+    "I do not wish to answer",
+    "Decline to self-identify",
+    "Decline to Self Identify",
+    "Prefer not to answer",
+    "Prefer not to say",
+    "Choose not to disclose",
+    "Decline",
+)
+
+
+def _is_eeo_decline(value: str | None) -> bool:
+    low = (value or "").strip().lower()
+    return bool(re.search(r"decline|prefer not|(don't|do not) (wish|want) to|choose not|rather not|not to (say|disclose|answer)", low))
+
+
+def _eeo_terms(value: str | None) -> list[str] | None:
+    """Profile value first; a decline also accepts every common decline wording, never Yes/No."""
+    raw = (value or "").strip()
+    if not raw:
+        return None
+    if _is_eeo_decline(raw):
+        return [raw, *[t for t in _EEO_DECLINE_TERMS if t.lower() != raw.lower()]]
+    return [raw]
+
+
 def _race_terms(value: str | None) -> list[str] | None:
     raw = (value or "").strip()
     if not raw:
@@ -3443,14 +3471,22 @@ def _fill_proposed_start_date(
     job_text: str,
     filled: list,
     skipped: list,
+    profile: Profile | None = None,
 ) -> None:
-    """Summer June 1, fall August 25, winter January 4, spring January 25."""
+    """Summer June 1, fall August 25, winter January 4, spring January 25; today when available immediately."""
+    from apply_engine.questions import available_immediately
+
     heading = ""
     try:
         heading = page.locator("h1, h2").first.inner_text() or ""
     except Exception:
         heading = ""
-    when = season_start(job_title, " ".join(part for part in (heading, job_text) if part))
+    if profile is not None and available_immediately(profile):
+        today = date.today()
+        when = {"season": "immediate", "month_num": f"{today.month:02d}", "month_name": today.strftime("%B"),
+                "day": f"{today.day:02d}", "year": str(today.year)}
+    else:
+        when = season_start(job_title, " ".join(part for part in (heading, job_text) if part))
     want = re.compile(r"proposed start|available to start|when can you start", re.I)
     avoid = re.compile(r"enrollment|graduation|job title|company", re.I)
     field = _smallest_question_field(page, want, avoid)
@@ -3986,15 +4022,19 @@ def application_question_answers(profile: Profile) -> list[tuple[re.Pattern, str
         list(PHONE_DEVICE_TERMS),
     )
     eeo = profile.eeo
-    add(r"\bgender\b", "gender", [eeo.gender] if eeo.gender else None)
+    add(r"\bgender\b", "gender", _eeo_terms(eeo.gender))
+    hispanic_set = isinstance((profile.extra or {}).get("hispanic_latino"), bool)
     add(
         r"hispanic|latino",
         "hispanic_latino",
-        _yes_no_terms(_extra_bool(profile, "hispanic_latino", default=False)),
+        _eeo_terms(eeo.race_ethnicity)
+        if not hispanic_set and _is_eeo_decline(eeo.race_ethnicity)
+        else _yes_no_terms(_extra_bool(profile, "hispanic_latino", default=False)),
     )
-    add(r"race|ethnicity", "race_ethnicity", _race_terms(eeo.race_ethnicity))
+    add(r"race|ethnicity", "race_ethnicity", _eeo_terms(eeo.race_ethnicity) if _is_eeo_decline(eeo.race_ethnicity)
+        else _race_terms(eeo.race_ethnicity))
     add(r"\bveteran\b", "veteran", _veteran_terms(eeo.veteran))
-    add(r"\bdisability\b", "disability", [eeo.disability] if eeo.disability else None)
+    add(r"\bdisability\b", "disability", _eeo_terms(eeo.disability))
     return rules
 
 
